@@ -1,0 +1,48 @@
+services:
+  main_server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: uv run python manage.py runserver 0.0.0.0:8000
+    container_name: shorthener_main_server
+    ports:    
+      - "8000:8000"
+    volumes:
+      - .:/usr/src/app
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    networks:
+      - shorthener_network
+
+    
+
+  redis:
+    image: redis:7-alpine
+    container_name: shorthener_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    networks:
+      - shorthener_network
+  db: 
+    image: postgres:15-alpine
+    container_name: shorthener_db
+    environment:
+      POSTGRES_USER: shorthener_user
+      POSTGRES_PASSWORD: shorthener_password
+      POSTGRES_DB: shorthener_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    networks:
+      - shorthener_network
+  
+networks:
+  shorthener_network:
+    driver: bridge
+
+volumes:
+  redisdata:
+  dbdata:
